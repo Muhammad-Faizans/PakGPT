@@ -1,0 +1,198 @@
+Objective:
+Build a full-stack, production-ready AI chat platform in Next.js (App Router) + TypeScript that supports multiple AI “models” (text/chat, image generation, video generation, web-dev helper, graphic design, code error solver). The app must be responsive, accessible, secure, documented, tested, and deployable to Vercel.
+
+Deliverables
+
+Complete Next.js 14+ App Router codebase in TypeScript (all files under app/, components/, lib/, pages/api/ or app/api/ as appropriate).
+
+Database schemas and seed data (MongoDB via Mongoose OR Supabase schema & SQL).
+
+Authentication integrated via NextAuth.js (Google, GitHub, Email).
+
+Stripe subscription integration and a functional /pricing flow.
+
+API integrations for AI:
+
+OpenAI (chat/text) and DALL·E (image generation) — include wrappers for swapping providers.
+
+Recommend and integrate a video-generation provider (e.g., Runway or equivalent). If unavailable, include stubbed provider with clear docs.
+
+Frontend components: sidebar, chat UI, model-specific UIs, auth pages, profile page, pricing page.
+
+Realtime streaming for model responses (SSE or WebSocket) and graceful fallback to chunked polling.
+
+Tests: unit tests for core components/hooks and API route tests (Jest + React Testing Library).
+
+CI config (GitHub Actions) with lint/test/build pipeline.
+
+README with setup, env variables, deployment steps (including Vercel tips).
+
+Optional: demo deployment link (if creator deploys) or deployment script.
+
+Tech Stack & Libraries (required)
+
+Next.js 14+ (App Router), TypeScript
+
+Tailwind CSS (use shadcn/ui for components if preferred)
+
+State: Zustand (or React Context where simpler)
+
+Auth: NextAuth.js (Google, GitHub, Email)
+
+DB: MongoDB Atlas (Mongoose) OR Supabase (explicit option)
+
+HTTP: Axios or Fetch
+
+Forms: React Hook Form
+
+Icons: Lucide React
+
+Syntax highlighting: Prism.js or react-syntax-highlighter
+
+Toaster: react-hot-toast
+
+Payment: Stripe (Checkout + webhook to update DB)
+
+Tests: Jest + React Testing Library
+
+Linting/Formatting: ESLint, Prettier
+
+Optional: Redis for caching/rate-limiting (or in-memory limiter if simpler)
+
+App Structure & Routes
+
+/ — Dashboard: recent chats, quick-start buttons, usage summary
+
+/chat/[id] — Chat page (chat name + model label + threaded messages)
+
+/pricing — Pricing + Stripe Subscribe
+
+/auth/login, /auth/signup — Authentication pages (NextAuth routes + custom UI)
+
+/profile — Profile / subscription / model settings
+
+API routes (server-side):
+
+POST /api/chat — create chat metadata
+
+GET /api/chat/[id] — fetch chat
+
+POST /api/chat/[id]/message — submit message + trigger AI
+
+GET /api/stream/[session] — SSE stream for streaming responses
+
+POST /api/webhooks/stripe — Stripe webhook
+
+POST /api/uploads — image/video upload proxy (if needed)
+
+GET /api/search — search user chats
+
+POST /api/admin/reset-credits (admin only)
+
+Middleware: protect routes — redirect unauthenticated users to /auth/login
+
+Sidebar & UX
+
+Left vertical collapsible sidebar (300px desktop, hamburger on mobile).
+
+At top: “New Chat” button → modal to choose model, input chat name, optional settings (temperature, style).
+
+Search bar with real-time filtering (name/model/content).
+
+Expandable model sections with chat lists (preview snippet, timestamp, rename/delete).
+
+Bottom: Pricing link, user avatar with quick profile access.
+
+Dark/light theme toggle persisted to user settings/localStorage.
+
+Chat UI & Model Behavior
+
+Threaded messages with timestamps. User right, AI left.
+
+Input: prompt text, optional attachments (drag & drop), model settings dropdown.
+
+Image Generation model: accept prompts → display gallery of generated images, download/share buttons.
+
+Video Generation model: accept prompts → generation job status, preview & download (or link to hosted asset).
+
+Web Dev model: code-aware UI with syntax highlighting and copy-to-clipboard for snippets; accept file uploads or code paste; show diffs when returning patched code.
+
+Graphic Designer model: design-focused image suggestions + variants.
+
+Code Errors Solver: accepts code blocks, returns explanation + fixed code. Provide toggle to apply patch (if repo integration later).
+
+Streaming: show tokens as they arrive (SSE or WebSocket). Show “Regenerate” and “Rate” buttons on AI messages.
+
+Export: allow exporting chat as JSON and PDF.
+
+Persistence, Security & Compliance
+
+Save chats, messages, attachments, and metadata to DB; only accessible by owner.
+
+Passwords hashed if storing; NextAuth recommended for provider-based flows.
+
+Rate-limiting on API routes (per-user and global). Basic token bucket or IP-based limiter.
+
+Sanitize user inputs/attachments and scan for malicious content.
+
+GDPR: provide user data export and deletion endpoints.
+
+Environment variables: OPENAI_API_KEY, STRIPE_SECRET_KEY, MONGODB_URI, NEXTAUTH_SECRET, etc.
+
+Use server-side environment checks and do not expose secrets client-side.
+
+Payments & Subscription Logic
+
+Stripe subscription plans: Free (limits), Pro (monthly), Enterprise (contact).
+
+On successful payment, update user subscription in DB and persist privileges (unlimited chats, priority queue).
+
+Stripe webhooks must be handled on the server; include verification.
+
+Performance & Deployment
+
+Lazy-load heavy components; SSR/ISR where beneficial; cache AI responses appropriately.
+
+Optimize images/video hosting (use external storage: S3 or Cloudflare/R2 if needed).
+
+Provide a Vercel-friendly configuration; ensure environment variables documented.
+
+Provide deployment steps and Health check (liveness/readiness).
+
+Testing & QA
+
+Unit tests for critical components & hooks.
+
+Integration tests for API endpoints (mock external AI providers).
+
+Linting and type checks enforced in CI.
+
+Documentation & Handoff
+
+README: setup, env variables, run, test, build, deploy.
+
+API docs: endpoints, expected payloads, example responses.
+
+Postman collection or curl examples for key endpoints.
+
+Architecture diagram (README or simple image).
+
+Constraints & Assumptions
+
+Use free tier services where possible (MongoDB Atlas free cluster, Vercel free).
+
+Video-generation provider may have cost/latency — include a stub/local simulation if a free provider is not available.
+
+Keep the codebase modular, documented, and non-opinionated for provider swap.
+
+Acceptance Criteria
+
+App builds and runs locally: pnpm install && pnpm dev.
+
+User can sign up/in, create a chat, send a prompt to at least the text chat model, and receive a streaming response.
+
+Pricing page integrates with Stripe Checkout; subscription status updates in DB via webhook.
+
+Basic unit tests pass in CI.
+
+README with clear deployment instructions to Vercel.
